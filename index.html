@@ -34,6 +34,8 @@ h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:21px}
 .pn.me i{border-color:var(--me);box-shadow:0 0 0 6px rgba(255,61,139,.3)}
 .pn b{margin-top:2px;background:#fff;color:#14231f;font:800 11px Manrope,sans-serif;padding:1px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .pn.old{opacity:.5}
+.pn s{position:absolute;left:50%;top:15px;width:0;height:0;margin-left:0;transform-origin:0 0;text-decoration:none}
+.pn s::after{content:'';position:absolute;left:20px;top:-7px;border:7px solid transparent;border-left:11px solid #fff;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 .pn.fl i{animation:fl .5s ease-in-out 5 alternate}@keyframes fl{to{transform:scale(1.6)}}
 
 .top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px;background:linear-gradient(rgba(20,35,31,.96) 55%,rgba(20,35,31,0))}
@@ -227,9 +229,16 @@ function placeOverlay(){
   const now=Date.now();let h='';
   for(const n of STAGES){const[x,y]=SPX[n];
     h+=`<div class="st${LEFT[n]?' l':UP[n]?' u':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${SCOL[n]}">${stages[skey(n)]?'✓':''}</i><b>${esc(n)}</b></div>`}
-  for(const id of Object.keys(crew)){const c=crew[id];if(now-c.t>6*3600e3||dist([c.la,c.lo],VENUE)>3000)continue;
-    const[x,y]=toPx(c.la,c.lo);if(!Number.isFinite(x)||!Number.isFinite(y))continue;const old=now-c.t>10*60e3;
-    h+=`<div class="pn${id===me?' me':''}${old?' old':''}${flash===id?' fl':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(id===me?'You':c.n)}</b></div>`}
+  const W=mapEl.clientWidth,H=mapEl.clientHeight,L0=22,T0=84,R0=W-22,B0=H-30;
+  const ids=Object.keys(crew).filter(id=>now-crew[id].t<=6*3600e3).sort((a,b)=>a===me?1:b===me?-1:0);
+  for(const id of ids){const c=crew[id];
+    let[x,y]=toPx(c.la,c.lo);if(!Number.isFinite(x)||!Number.isFinite(y))continue;
+    let sx=x*V.k+V.x,sy=y*V.k+V.y,edge=false,ang=0;
+    if(sx<L0||sx>R0||sy<T0||sy>B0){edge=true;const cx=W/2,cy=(T0+B0)/2;ang=Math.atan2(sy-cy,sx-cx);
+      const t=Math.min(Math.abs((sx<cx?L0-cx:R0-cx)/(sx-cx||1e-9)),Math.abs((sy<cy?T0-cy:B0-cy)/(sy-cy||1e-9)),1);sx=cx+(sx-cx)*t;sy=cy+(sy-cy)*t}
+    const old=now-c.t>10*60e3,far=dist([c.la,c.lo],VENUE)>3000;
+    const label=(id===me?'You':c.n)+(far?' · not on site':edge?' · off map':'');
+    h+=`<div class="pn${id===me?' me':''}${old?' old':''}${flash===id?' fl':''}${edge?' edge':''}" style="left:${sx.toFixed(1)}px;top:${sy.toFixed(1)}px">${edge?`<s style="transform:rotate(${(ang*180/Math.PI).toFixed(0)}deg)"></s>`:''}<i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(label)}</b></div>`}
   $('ov').innerHTML=h;
 }
 
@@ -245,7 +254,7 @@ function draw(){
     return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div><div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div></li>`}).join('')
     :'<li style="display:block;cursor:default"><div class="sub">Tap Invite and send the link to your crew.</div></li>';
 }
-$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c||dist([c.la,c.lo],VENUE)>3000)return;flash=li.dataset.id;placeOverlay();setTimeout(()=>{flash=null;placeOverlay()},2500)};
+$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c)return;flash=li.dataset.id;placeOverlay();setTimeout(()=>{flash=null;placeOverlay()},2500)};
 setInterval(draw,20000);
 
 function renderChips(){$('chips').innerHTML=STAGES.map(n=>`<button type="button" data-n="${esc(n)}"><span class="sw" style="background:${SCOL[n]}"></span>${esc(n)}</button>`).join('')+EXTRA.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
