@@ -78,7 +78,7 @@ li.old{opacity:.55}
 <div id="err" class="hidden"></div>
 
 <div class="top">
-  <h1>Sawadika</h1>
+  <h1>Sawadika <small id="ver" style="font:700 11px Manrope,sans-serif;color:var(--dim)"></small></h1>
   <div class="grow"><div class="count" id="count">Connecting…</div></div>
   <button type="button" id="inviteBtn">Invite</button>
 </div>
@@ -122,6 +122,7 @@ li.old{opacity:.55}
 <script>
 {
 const $=id=>document.getElementById(id);
+const VERSION='6';
 const VENUE=[12.9521,101.0209];
 const BROKER='wss://broker.hivemq.com:8884/mqtt';
 const STAGES=['Mainstage','Freedom','CORE','Crystal Garden','CODEX','Papillon','Moose Bar'];
@@ -333,6 +334,12 @@ $('wakeBtn').onclick=async()=>{if(wake){try{await wake.release()}catch(e){}wake=
   try{wake=await navigator.wakeLock.request('screen');$('wakeBtn').textContent='Screen stays on';wake.addEventListener('release',()=>{wake=null;$('wakeBtn').textContent='Keep screen on'})}catch(e){toast('This phone cannot keep the screen on from a web page.')}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(sharing)publish(true);draw()}});
 
+$('ver').textContent='v'+VERSION;
+// auto-update: compare with the live version file, bypassing the cache, and reload with a fresh URL when newer
+async function checkUpdate(){try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
+  if(j.v&&String(j.v)!==VERSION){const u=new URL(location.href);u.searchParams.set('v',j.v);location.replace(u.toString())}}catch(e){}}
+checkUpdate();setInterval(checkUpdate,5*60e3);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate()});
 buildArt();fitView();gpsLine();draw();
 if(myName&&store.get('sw_room')===room){$('join').classList.add('hidden');startSharing()}
 connect();
