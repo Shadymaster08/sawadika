@@ -20,8 +20,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--me);outline-off
 .primary{background:var(--me);border-color:var(--me);color:#fff}
 h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:21px}
 
-#map{position:fixed;left:0;right:0;top:0;bottom:calc(var(--sheet) - 22px);background:#eadfc6;overflow:hidden;touch-action:none}
-#art{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#map{position:fixed;left:0;right:0;top:0;bottom:calc(var(--sheet) - 22px);background:#eadfc6;overflow:hidden}
+#art{position:absolute;left:0;top:0;display:block;max-width:none;pointer-events:none}
+#err{position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 64px);z-index:40;background:#b3261e;color:#fff;font-size:12px;padding:6px 10px;border-radius:10px}
 #ov{position:absolute;inset:0;pointer-events:none}
 .st{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);white-space:nowrap}
 .st i{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px Manrope,sans-serif;color:#1a1a1a;font-style:normal}
@@ -33,11 +34,11 @@ h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:21px}
 .pn.me i{border-color:var(--me);box-shadow:0 0 0 6px rgba(255,61,139,.3)}
 .pn b{margin-top:2px;background:#fff;color:#14231f;font:800 11px Manrope,sans-serif;padding:1px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .pn.old{opacity:.5}
+.pn.fl i{animation:fl .5s ease-in-out 5 alternate}@keyframes fl{to{transform:scale(1.6)}}
 
 .top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px;background:linear-gradient(rgba(20,35,31,.96) 55%,rgba(20,35,31,0))}
 .top .grow{flex:1}.count{font-size:13px;color:var(--dim)}
 .top button{min-height:40px;padding:0 14px;font-size:14px}
-#fitBtn{position:fixed;right:12px;bottom:calc(var(--sheet) - 8px);z-index:5;min-height:40px;font-size:13px;background:rgba(20,35,31,.9);color:#fff}
 
 .sheet{position:fixed;left:0;right:0;bottom:0;height:var(--sheet);z-index:6;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
 .me{display:flex;gap:8px}
@@ -66,18 +67,18 @@ li.old{opacity:.55}
 .small{font-size:12px;color:var(--dim)}
 #toast{position:fixed;left:50%;bottom:calc(var(--sheet) + 50px);transform:translateX(-50%);z-index:30;background:#000d;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;display:none;max-width:90vw;text-align:center}
 .hidden{display:none!important}
-@media (prefers-reduced-motion:reduce){.pn{transition:none}}
+@media (prefers-reduced-motion:reduce){.pn{transition:none}.pn.fl i{animation:none}}
 </style>
 </head>
 <body>
-<div id="map"><svg id="art" xmlns="http://www.w3.org/2000/svg" aria-label="Festival site map"><g id="world"></g></svg><div id="ov"></div></div>
+<div id="map"><img id="art" alt="Festival site map"><div id="ov"></div></div>
+<div id="err" class="hidden"></div>
 
 <div class="top">
   <h1>Sawadika</h1>
   <div class="grow"><div class="count" id="count">Connecting…</div></div>
   <button type="button" id="inviteBtn">Invite</button>
 </div>
-<button type="button" id="fitBtn">Whole site</button>
 
 <div class="sheet">
   <div class="me">
@@ -184,31 +185,20 @@ function buildArt(){
     s+=`<g transform="translate(${cx} ${cy}) rotate(${r})"><rect x="${-w/2+3}" y="${-l/2+4}" width="${w}" height="${l}" rx="3" fill="#000" opacity=".2"/><rect x="${-w/2}" y="${-l/2}" width="${w}" height="${l}" rx="3" fill="${c}"/><rect x="${-w/2}" y="${-l/2}" width="${w/2}" height="${l}" rx="3" fill="#fff" opacity=".14"/></g>`});
   // stage grounds
   STAGES.forEach(n=>{const[x,y]=SPX[n];s+=`<circle cx="${x}" cy="${y}" r="${n==='Mainstage'?44:30}" fill="${SCOL[n]}" opacity=".35"/>`});
-  $('world').innerHTML=s;
+  const doc=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${BOX.x} ${BOX.y} ${BOX.w} ${BOX.h}" width="${BOX.w}" height="${BOX.h}">${s}</svg>`;
+  $('art').src=URL.createObjectURL(new Blob([doc],{type:'image/svg+xml'}));
 }
 
-// ---------- view: pan and pinch ----------
-const mapEl=$('map');let V={k:1,x:0,y:0},lastGood=null;
-function sane(){const w=mapEl.clientWidth,h=mapEl.clientHeight;if(![V.k,V.x,V.y].every(Number.isFinite)||V.k<=0)return false;
-  const l=BOX.x*V.k+V.x,t=BOX.y*V.k+V.y,r=l+BOX.w*V.k,b=t+BOX.h*V.k;return r>40&&b>40&&l<w-40&&t<h-40}
-function applyView(){if(!sane()&&lastGood){V={...lastGood}}else if(sane())lastGood={...V};$('world').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);placeOverlay()}
-function fitView(){const w=mapEl.clientWidth,h=mapEl.clientHeight,top=70;if(w<120||h<220)return;const k=Math.min(w/BOX.w,(h-top)/BOX.h);V={k,x:(w-BOX.w*k)/2-BOX.x*k,y:top+(h-top-BOX.h*k)/2-BOX.y*k};applyView()}
-function zoomAt(f,cx,cy){if(!Number.isFinite(f)||f<=0)return;f=Math.max(.6,Math.min(1.6,f));const k=Math.max(.15,Math.min(6,V.k*f));f=k/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=k;applyView()}
-function centerOn(px,py,k){const w=mapEl.clientWidth,h=mapEl.clientHeight;V.k=k||Math.max(V.k,1);V.x=w/2-px*V.k;V.y=h/2-py*V.k;applyView()}
-const ptrs=new Map();let pinch=null;
-mapEl.addEventListener('pointerdown',e=>{mapEl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})});
-mapEl.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  if(ptrs.size===1){V.x+=e.clientX-prev.x;V.y+=e.clientY-prev.y;applyView()}
-  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),r=mapEl.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
-    if(pinch){zoomAt(d/pinch.d,mx,my);V.x+=mx-pinch.mx;V.y+=my-pinch.my;applyView()}pinch={d,mx,my}}});
-const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
-['pointerup','pointercancel','lostpointercapture'].forEach(t=>mapEl.addEventListener(t,up));
-mapEl.addEventListener('pointerdown',e=>{if(e.isPrimary){for(const k of [...ptrs.keys()])if(k!==e.pointerId)ptrs.delete(k);pinch=null}},true);
-mapEl.addEventListener('wheel',e=>{e.preventDefault();const r=mapEl.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
-$('fitBtn').onclick=fitView;
-let lastSize='';new ResizeObserver(()=>{const sz=mapEl.clientWidth+'x'+Math.round(mapEl.clientHeight/40);if(sz===lastSize)return;lastSize=sz;fitView()}).observe(mapEl);
-window.addEventListener('pageshow',()=>{if(!sane())fitView()});
-setInterval(()=>{if(!sane())fitView()},3000);
+// ---------- view: one fixed fit, no panning ----------
+const mapEl=$('map');let V={k:.3,x:0,y:0};
+function fitView(){const w=mapEl.clientWidth,h=mapEl.clientHeight,top=64;if(w<120||h<200)return;
+  const k=Math.min(w/BOX.w,(h-top)/BOX.h);if(!(k>0))return;
+  V={k,x:(w-BOX.w*k)/2-BOX.x*k,y:top+(h-top-BOX.h*k)/2-BOX.y*k};
+  const im=$('art');im.style.left=(V.x+BOX.x*k)+'px';im.style.top=(V.y+BOX.y*k)+'px';im.style.width=(BOX.w*k)+'px';im.style.height=(BOX.h*k)+'px';
+  placeOverlay()}
+let lastSize='';new ResizeObserver(()=>{const sz=mapEl.clientWidth+'x'+Math.round(mapEl.clientHeight/30);if(sz===lastSize)return;lastSize=sz;fitView()}).observe(mapEl);
+window.addEventListener('pageshow',fitView);
+window.addEventListener('error',e=>{const el=$('err');el.textContent='Error: '+(e.message||'unknown')+' (line '+(e.lineno||'?')+')';el.classList.remove('hidden')});
 
 // ---------- GPS <-> map ----------
 const O={la:VENUE[0],lo:VENUE[1]},MLA=111320,MLO=111320*Math.cos(O.la*Math.PI/180);
@@ -231,7 +221,7 @@ let me=store.get('sw_id');if(!me){me=rnd(12);store.set('sw_id',me)}
 let myName=store.get('sw_name')||'',myStatus=store.get('sw_status')||'';
 $('name').value=myName;$('status').value=myStatus;
 const base='sawadika/v1/'+room+'/';
-const crew={},stages={};let myPos=null,myAcc=999;
+const crew={},stages={};let myPos=null,myAcc=999,flash=null;
 
 function placeOverlay(){
   const now=Date.now();let h='';
@@ -239,7 +229,7 @@ function placeOverlay(){
     h+=`<div class="st${LEFT[n]?' l':UP[n]?' u':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${SCOL[n]}">${stages[skey(n)]?'✓':''}</i><b>${esc(n)}</b></div>`}
   for(const id of Object.keys(crew)){const c=crew[id];if(now-c.t>6*3600e3||dist([c.la,c.lo],VENUE)>3000)continue;
     const[x,y]=toPx(c.la,c.lo);if(!Number.isFinite(x)||!Number.isFinite(y))continue;const old=now-c.t>10*60e3;
-    h+=`<div class="pn${id===me?' me':''}${old?' old':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(id===me?'You':c.n)}</b></div>`}
+    h+=`<div class="pn${id===me?' me':''}${old?' old':''}${flash===id?' fl':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(id===me?'You':c.n)}</b></div>`}
   $('ov').innerHTML=h;
 }
 
@@ -255,7 +245,7 @@ function draw(){
     return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div><div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div></li>`}).join('')
     :'<li style="display:block;cursor:default"><div class="sub">Tap Invite and send the link to your crew.</div></li>';
 }
-$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c||dist([c.la,c.lo],VENUE)>3000)return;const[x,y]=toPx(c.la,c.lo);centerOn(x,y,Math.max(V.k*1.6,.9))};
+$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c||dist([c.la,c.lo],VENUE)>3000)return;flash=li.dataset.id;placeOverlay();setTimeout(()=>{flash=null;placeOverlay()},2500)};
 setInterval(draw,20000);
 
 function renderChips(){$('chips').innerHTML=STAGES.map(n=>`<button type="button" data-n="${esc(n)}"><span class="sw" style="background:${SCOL[n]}"></span>${esc(n)}</button>`).join('')+EXTRA.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
