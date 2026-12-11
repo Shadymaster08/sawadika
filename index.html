@@ -3,71 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c211e">
+<meta name="theme-color" content="#14231f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sawadika">
 <title>Sawadika</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0c211e;--card:#12302b;--ink:#f2efe4;--dim:#9fb8b0;--line:#24463f;--me:#ff3d8b;--gold:#f2c14e}
+:root{--bg:#14231f;--card:#1c3029;--ink:#f6f1e4;--dim:#a9bdb4;--line:#2d463d;--me:#ff3d8b;--sheet:36vh}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 Manrope,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 button,input{font:inherit;font-size:16px;color:inherit}
-button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:700;cursor:pointer}
+input{-webkit-user-select:text;user-select:text}
+button{min-height:44px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:800;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--me);outline-offset:2px}
 .primary{background:var(--me);border-color:var(--me);color:#fff}
-h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:22px;letter-spacing:.02em}
-#map{position:fixed;inset:0;background:#0f2622}
-.top{position:fixed;left:0;right:0;top:0;z-index:500;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;background:linear-gradient(rgba(12,33,30,.95),rgba(12,33,30,0))}
-.top .grow{flex:1}
-.top .count{font-size:13px;color:var(--dim)}
-.top button{min-height:40px;padding:0 14px;background:rgba(18,48,43,.9);font-size:14px}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:500;background:var(--bg);border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:10px 14px calc(env(safe-area-inset-bottom) + 12px);max-height:46vh;display:flex;flex-direction:column;gap:10px;box-shadow:0 -10px 30px rgba(0,0,0,.35)}
-.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto}
-.me{display:flex;gap:8px;align-items:center}
+h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:21px}
+
+#map{position:fixed;left:0;right:0;top:0;bottom:calc(var(--sheet) - 22px);background:#eadfc6;overflow:hidden;touch-action:none}
+#art{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+#ov{position:absolute;inset:0;pointer-events:none}
+.st{position:absolute;display:flex;align-items:center;gap:5px;transform:translate(-13px,-13px);white-space:nowrap}
+.st i{width:26px;height:26px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);display:grid;place-items:center;font:800 12px Manrope,sans-serif;color:#1a1a1a;font-style:normal}
+.st b{background:rgba(20,35,31,.88);color:#fff;font:800 13px Manrope,sans-serif;padding:3px 8px;border-radius:8px}
+.st.l{flex-direction:row-reverse;transform:translate(calc(-100% + 13px),-13px)}
+.st.u{flex-direction:column-reverse;gap:3px;transform:translate(-50%,calc(-100% + 13px))}
+.pn{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;transition:left .6s,top .6s}
+.pn i{width:30px;height:30px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font:800 13px Manrope,sans-serif;font-style:normal;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+.pn.me i{border-color:var(--me);box-shadow:0 0 0 6px rgba(255,61,139,.3)}
+.pn b{margin-top:2px;background:#fff;color:#14231f;font:800 11px Manrope,sans-serif;padding:1px 7px;border-radius:7px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.pn.old{opacity:.5}
+
+.top{position:fixed;left:0;right:0;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 8px) 12px 18px;background:linear-gradient(rgba(20,35,31,.96) 55%,rgba(20,35,31,0))}
+.top .grow{flex:1}.count{font-size:13px;color:var(--dim)}
+.top button{min-height:40px;padding:0 14px;font-size:14px}
+#fitBtn{position:fixed;right:12px;bottom:calc(var(--sheet) - 8px);z-index:5;min-height:40px;font-size:13px;background:rgba(20,35,31,.9);color:#fff}
+
+.sheet{position:fixed;left:0;right:0;bottom:0;height:var(--sheet);z-index:6;background:var(--bg);border-radius:22px 22px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);display:flex;flex-direction:column;gap:8px;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.me{display:flex;gap:8px}
 .me input{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 12px}
-.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
-.chips button{flex:none;min-height:36px;padding:0 12px;font-size:14px;font-weight:600}
-#list{list-style:none;margin:0;padding:0;overflow-y:auto;display:grid;gap:6px}
-#list li{display:grid;grid-template-columns:38px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;cursor:pointer}
-.av{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:34px;padding:0 11px;font-size:13px}
+.chips .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+#list{list-style:none;margin:0;padding:0;overflow-y:auto;display:grid;gap:6px;align-content:start;flex:1}
+#list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 12px;cursor:pointer}
+.av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff}
 .nm{font-weight:800}.sub{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.dist{text-align:right;font-weight:800;white-space:nowrap}.dist small{display:block;font-weight:600;color:var(--dim);font-size:12px}
-.old{opacity:.5}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--dim)}
-.row button{min-height:36px;font-size:13px;padding:0 12px}
-.pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font:800 14px Manrope,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.5)}
-.pin.meP{border-color:var(--me);box-shadow:0 0 0 5px rgba(255,61,139,.35)}
-.tag{position:absolute;top:36px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(12,33,30,.85);color:#fff;font:700 12px Manrope,sans-serif;padding:2px 8px;border-radius:9px}
-.leaflet-div-icon{background:none;border:0}
-.stg{display:flex;align-items:center;gap:6px;white-space:nowrap;transform:translate(-12px,-12px)}.stg i{width:24px;height:24px;border-radius:7px;border:2px solid #fff;transform:rotate(45deg);box-shadow:0 2px 8px rgba(0,0,0,.6)}.stg b{background:rgba(0,0,0,.75);color:#fff;font:800 13px Manrope,sans-serif;padding:3px 8px;border-radius:8px}
-.chips .sw{display:inline-block;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);margin-right:7px}
-.chips button.set{border-color:rgba(255,255,255,.35)}
-.ov{position:fixed;inset:0;z-index:1000;background:rgba(6,16,14,.72);display:grid;place-items:center;padding:20px}
+.dist{text-align:right;font-weight:800;white-space:nowrap}.dist small{display:block;font-weight:700;color:var(--dim);font-size:12px}
+li.old{opacity:.55}
+.row{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);flex:none}
+.row .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row button{min-height:32px;font-size:12px;padding:0 10px}
+
+.ov2{position:fixed;inset:0;z-index:20;background:rgba(8,16,14,.7);display:grid;place-items:center;padding:20px}
 .card{width:min(420px,100%);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;gap:14px}
 .card h2{font-family:Cinzel,Georgia,serif;margin:0;font-size:28px;line-height:1.05}
 .card p{margin:0;color:var(--dim)}
-.card input{min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+.card input{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px}
 .card .primary{min-height:52px;font-size:17px}
-.link{background:none;border:0;color:var(--dim);text-decoration:underline;font-weight:600;min-height:40px}
+.link{background:none;border:0;color:var(--dim);text-decoration:underline;font-weight:700;min-height:40px}
 .small{font-size:12px;color:var(--dim)}
-#toast{position:fixed;left:50%;bottom:calc(48vh + 8px);transform:translateX(-50%);z-index:900;background:#000c;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;display:none;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(var(--sheet) + 50px);transform:translateX(-50%);z-index:30;background:#000d;color:#fff;padding:8px 14px;border-radius:999px;font-size:14px;display:none;max-width:90vw;text-align:center}
 .hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){.pn{transition:none}}
 </style>
 </head>
 <body>
-<div id="map" aria-label="Crew map"></div>
+<div id="map"><svg id="art" xmlns="http://www.w3.org/2000/svg" aria-label="Festival site map"><g id="world"></g></svg><div id="ov"></div></div>
 
 <div class="top">
   <h1>Sawadika</h1>
   <div class="grow"><div class="count" id="count">Connecting…</div></div>
   <button type="button" id="inviteBtn">Invite</button>
 </div>
+<button type="button" id="fitBtn">Whole site</button>
 
-<div class="sheet" id="sheet">
-  <div class="grab"></div>
+<div class="sheet">
   <div class="me">
     <input id="status" maxlength="50" placeholder="Status, e.g. left of the sound desk" enterkeyhint="done">
     <button type="button" class="primary" id="shareBtn">Share</button>
@@ -75,141 +87,179 @@ h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:22px;letter-spacing:.02em
   <div class="chips" id="chips"></div>
   <ul id="list"></ul>
   <div class="row">
-    <span id="gps">Location off</span><span id="align"></span>
+    <span class="grow" id="gps">Location off</span>
     <button type="button" id="wakeBtn">Keep screen on</button>
-    <button type="button" id="stopBtn" class="hidden">Stop sharing</button>
+    <button type="button" id="stopBtn" class="hidden">Stop</button>
   </div>
 </div>
 
-<div class="ov" id="join">
+<div class="ov2" id="join">
   <form class="card" id="joinForm">
     <h2>Find your crew</h2>
-    <p id="joinMsg">Type your name, then allow location so your friends can see you on the map.</p>
+    <p>Type your name, then allow location so your friends see you on the map.</p>
     <input id="name" maxlength="20" placeholder="Your name" autocomplete="given-name" required>
     <button class="primary" type="submit">Share my location</button>
     <button class="link" type="button" id="lookBtn">Just look at the map</button>
-    <p class="small">At a stage? Tap its button to pin it on the map for everyone. Your location only updates while Sawadika is open. Anyone with your crew's link can see the crew.</p>
+    <p class="small">Your spot updates while Sawadika is open. At a stage? Tap its button to help line the map up with GPS for everyone.</p>
   </form>
 </div>
 
-<div class="ov hidden" id="help">
+<div class="ov2 hidden" id="help">
   <div class="card">
     <h2>Location is blocked</h2>
-    <p><b>iPhone:</b> Settings, Privacy and Security, Location Services, Safari Websites (or Chrome), choose While Using the App. Then reload this page.</p>
+    <p><b>iPhone:</b> Settings, Privacy and Security, Location Services, Safari Websites (or Chrome), choose While Using the App. Then reload.</p>
     <p><b>Android:</b> tap the icon left of the address bar, Permissions, Location, Allow. Then reload.</p>
     <button class="primary" type="button" id="helpOk">OK</button>
   </div>
 </div>
-
 <div id="toast" role="status"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script>
 {
+const $=id=>document.getElementById(id);
 const VENUE=[12.9521,101.0209];
 const BROKER='wss://broker.hivemq.com:8884/mqtt';
 const STAGES=['Mainstage','Freedom','CORE','Crystal Garden','CODEX','Papillon','Moose Bar'];
 const EXTRA=['Food','Toilets','Leaving'];
-const SCOL={'Mainstage':'#f2c14e','Freedom':'#a77cf2','CORE':'#3fd6a0','Crystal Garden':'#5fb8f0','CODEX':'#ff6a3d','Papillon':'#f28dc0','Moose Bar':'#c9a36b'};
+const SCOL={'Mainstage':'#f2c14e','Freedom':'#b48cff','CORE':'#4fe0aa','Crystal Garden':'#7cc8ff','CODEX':'#ff7a4d','Papillon':'#ff9fcf','Moose Bar':'#e0bb85'};
+const COLS=['#e2457a','#1f9e8f','#7a5cf0','#e08a1e','#2f7fd8','#c2410c','#16a34a','#b5179e'];
 const skey=n=>n.toLowerCase().replace(/[^a-z]/g,'');
-const COLS=['#e2457a','#2f9e8f','#7a5cf0','#e08a1e','#3a86d8','#c2410c','#16a34a','#b5179e'];
-const $=id=>document.getElementById(id);
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const rnd=n=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const b=crypto.getRandomValues(new Uint8Array(n));for(const x of b)s+=a[x%a.length];return s};
+const rnd=n=>{const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';for(const x of crypto.getRandomValues(new Uint8Array(n)))s+=a[x%a.length];return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const col=id=>{let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))|0;return COLS[Math.abs(h)%COLS.length]};
 const toast=(t,ms=2600)=>{const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',ms)};
+function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function dir(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return['N','NE','E','SE','S','SW','W','NW'][Math.round(((Math.atan2(y,x)/r+360)%360)/45)%8]}
+const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'now';if(m<60)return m+' min ago';return Math.floor(m/60)+' h ago'};
 
-// crew room comes from the link: sawadika/#roomcode
+// ---------- site layout (own illustration; positions read from the festival app's map, same orientation) ----------
+const SPX={'Freedom':[826,630],'Crystal Garden':[720,795],'Moose Bar':[790,840],'CODEX':[548,768],'CORE':[607,985],'Mainstage':[390,1240],'Papillon':[525,1430]};
+const LEFT={'CODEX':1,'Mainstage':1};const UP={'Crystal Garden':1};
+const OUTLINE=[[880,430],[1010,445],[1120,520],[1160,690],[1040,900],[900,1010],[870,1140],[880,1400],[790,1650],[580,1770],[330,1800],[140,1770],[20,1690],[10,1090],[140,990],[290,810],[480,640],[690,500]];
+const LAKE=[[480,1262],[530,1215],[620,1203],[700,1215],[728,1268],[705,1320],[725,1382],[702,1442],[660,1444],[640,1362],[592,1332],[505,1322]];
+const OPEN=[[825,675,72,100],[690,905,125,42],[600,1000,62,52],[395,1300,155,120],[530,1495,165,80],[175,1450,105,235],[935,560,48,62],[520,832,72,42],[300,1610,120,70]];
+const PATHS=[[[985,430],[935,520],[880,600],[860,700],[840,780],[790,850],[700,900],[640,935],[607,985],[540,1060],[460,1120],[420,1190],[390,1240]],[[470,860],[560,905],[640,935]],[[720,795],[740,860]],[[390,1240],[430,1360],[525,1430],[610,1520]],[[390,1240],[280,1380],[210,1540],[120,1690]],[[607,985],[500,960],[430,920]]];
+const BLDG=[[910,660,16,72,0,0],[897,735,16,52,0,0],[955,572,64,22,-10,1],[470,842,34,64,-30,0],[548,838,30,28,20,2],[490,1168,84,28,8,0],[272,1240,28,52,35,0],[140,1330,28,112,-12,0],[108,1530,26,82,-10,0],[120,1682,84,24,20,1],[790,905,28,42,-30,0],[425,1600,42,32,30,0],[560,1600,24,14,0,0]];
+const BOX={x:-40,y:390,w:1240,h:1460};
+
+function smooth(pts,closed){
+  const n=pts.length,P=i=>pts[closed?(i+n)%n:Math.max(0,Math.min(n-1,i))];
+  let d=`M${P(0)[0]},${P(0)[1]}`;const m=closed?n:n-1;
+  for(let i=0;i<m;i++){const p0=P(i-1),p1=P(i),p2=P(i+1),p3=P(i+2);
+    d+=` C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0]},${p2[1]}`}
+  return d+(closed?'Z':'');
+}
+function blob(cx,cy,rx,ry,seed){const pts=[];for(let i=0;i<10;i++){const t=i/10*Math.PI*2,k=1+.12*Math.sin(t*3+seed)+.07*Math.cos(t*5+seed*2);pts.push([+(cx+Math.cos(t)*rx*k).toFixed(1),+(cy+Math.sin(t)*ry*k).toFixed(1)])}return pts}
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function segD(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];let t=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy);t=Math.max(0,Math.min(1,t));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
+let seed=7;const rand=()=>{seed=(seed*16807)%2147483647;return(seed-1)/2147483646};
+
+function buildArt(){
+  let s=`<rect x="-3000" y="-3000" width="7000" height="7000" fill="#eadfc6"/>`;
+  // contour lines on the hills
+  for(let k=0;k<7;k++){const off=60+k*70;s+=`<path d="${smooth(OUTLINE.map(([x,y])=>{const cx=580,cy=1120,dx=x-cx,dy=y-cy,L=Math.hypot(dx,dy);return[+(x+dx/L*off).toFixed(1),+(y+dy/L*off).toFixed(1)]}),true)}" fill="none" stroke="#d9caa8" stroke-width="3"/>`}
+  // valley floor and forest base
+  s+=`<path d="${smooth(OUTLINE,true)}" fill="#7f9152" stroke="#6a7b42" stroke-width="6"/>`;
+  // open sandy areas
+  OPEN.forEach((o,i)=>{s+=`<path d="${smooth(blob(...o,i),true)}" fill="#e9d3a0"/>`});
+  // trees
+  const trees=[],shade=[];
+  for(let i=0;i<9000&&trees.length<1700;i++){const x=rand()*1200-20,y=390+rand()*1420;
+    if(!inPoly(x,y,OUTLINE)||inPoly(x,y,LAKE))continue;
+    if(OPEN.some(([cx,cy,rx,ry])=>((x-cx)/rx)**2+((y-cy)/ry)**2<1.15))continue;
+    if(PATHS.some(p=>p.some((q,j)=>j&&segD(x,y,p[j-1],q)<22)))continue;
+    if(Object.values(SPX).some(([sx,sy])=>Math.hypot(x-sx,y-sy)<55))continue;
+    const r=9+rand()*8,g=['#5d7a3a','#6c8a42','#55703a','#7a9748'][Math.floor(rand()*4)];
+    shade.push(`<circle cx="${(x+3).toFixed(0)}" cy="${(y+4).toFixed(0)}" r="${r.toFixed(0)}"/>`);
+    trees.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r.toFixed(0)}" fill="${g}"/>`)}
+  s+=`<g fill="#3f5629" opacity=".55">${shade.join('')}</g><g>${trees.join('')}</g>`;
+  // paths
+  PATHS.forEach(p=>{const d=smooth(p,false);s+=`<path d="${d}" fill="none" stroke="#c9ad74" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#f3e4bd" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`});
+  // lake
+  s+=`<path d="${smooth(LAKE,true)}" fill="#b9d6cf" transform="translate(0 6)"/><path d="${smooth(LAKE,true)}" fill="#7fb0ad" stroke="#e8f1ea" stroke-width="5"/>`;
+  // buildings
+  BLDG.forEach(([cx,cy,w,l,r,t])=>{const c=t===1?'#c4473f':t===2?'#4a3b33':'#a0714c';
+    s+=`<g transform="translate(${cx} ${cy}) rotate(${r})"><rect x="${-w/2+3}" y="${-l/2+4}" width="${w}" height="${l}" rx="3" fill="#000" opacity=".2"/><rect x="${-w/2}" y="${-l/2}" width="${w}" height="${l}" rx="3" fill="${c}"/><rect x="${-w/2}" y="${-l/2}" width="${w/2}" height="${l}" rx="3" fill="#fff" opacity=".14"/></g>`});
+  // stage grounds
+  STAGES.forEach(n=>{const[x,y]=SPX[n];s+=`<circle cx="${x}" cy="${y}" r="${n==='Mainstage'?44:30}" fill="${SCOL[n]}" opacity=".35"/>`});
+  $('world').innerHTML=s;
+}
+
+// ---------- view: pan and pinch ----------
+const mapEl=$('map');let V={k:1,x:0,y:0};
+function applyView(){$('world').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);placeOverlay()}
+function fitView(){const w=mapEl.clientWidth,h=mapEl.clientHeight,top=70;const k=Math.min(w/BOX.w,(h-top)/BOX.h);V={k,x:(w-BOX.w*k)/2-BOX.x*k,y:top+(h-top-BOX.h*k)/2-BOX.y*k};applyView()}
+function zoomAt(f,cx,cy){const k=Math.max(.15,Math.min(6,V.k*f));f=k/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=k;applyView()}
+function centerOn(px,py,k){const w=mapEl.clientWidth,h=mapEl.clientHeight;V.k=k||Math.max(V.k,1);V.x=w/2-px*V.k;V.y=h/2-py*V.k;applyView()}
+const ptrs=new Map();let pinch=null;
+mapEl.addEventListener('pointerdown',e=>{mapEl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})});
+mapEl.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(ptrs.size===1){V.x+=e.clientX-prev.x;V.y+=e.clientY-prev.y;applyView()}
+  else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),r=mapEl.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+    if(pinch){zoomAt(d/pinch.d,mx,my);V.x+=mx-pinch.mx;V.y+=my-pinch.my;applyView()}pinch={d,mx,my}}});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
+mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);
+mapEl.addEventListener('wheel',e=>{e.preventDefault();const r=mapEl.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+$('fitBtn').onclick=fitView;
+new ResizeObserver(fitView).observe(mapEl);
+
+// ---------- GPS <-> map ----------
+const O={la:VENUE[0],lo:VENUE[1]},MLA=111320,MLO=111320*Math.cos(O.la*Math.PI/180);
+let A={re:0,im:.75},B={re:0,im:0},aligned=0;
+function toPx(la,lo){const e=(lo-O.lo)*MLO-B.re,n=(la-O.la)*MLA-B.im,d=A.re*A.re+A.im*A.im;const zr=(e*A.re+n*A.im)/d,zi=(n*A.re-e*A.im)/d;return[600+zr,1100-zi]}
+function fit(){
+  const pairs=STAGES.filter(n=>stages[skey(n)]).map(n=>{const p=SPX[n],g=stages[skey(n)];return{sr:p[0]-600,si:-(p[1]-1100),tr:(g.lo-O.lo)*MLO,ti:(g.la-O.la)*MLA}});
+  let a={re:0,im:.75};
+  if(pairs.length>=2){const N=pairs.length;let msr=0,msi=0,mtr=0,mti=0;pairs.forEach(p=>{msr+=p.sr/N;msi+=p.si/N;mtr+=p.tr/N;mti+=p.ti/N});
+    let nr=0,ni=0,d=0;pairs.forEach(p=>{const sr=p.sr-msr,si=p.si-msi,tr=p.tr-mtr,ti=p.ti-mti;nr+=tr*sr+ti*si;ni+=ti*sr-tr*si;d+=sr*sr+si*si});
+    if(d>0){const c={re:nr/d,im:ni/d},sc=Math.hypot(c.re,c.im);if(sc>.35&&sc<1.6)a=c}}
+  if(pairs.length){let br=0,bi=0;pairs.forEach(p=>{br+=(p.tr-(a.re*p.sr-a.im*p.si))/pairs.length;bi+=(p.ti-(a.re*p.si+a.im*p.sr))/pairs.length});B={re:br,im:bi}}else B={re:0,im:0};
+  A=a;aligned=pairs.length;
+}
+
+// ---------- state ----------
 let room=(location.hash||'').replace('#','').replace(/[^a-z0-9]/gi,'').slice(0,24);
 if(!room){room=rnd(10);history.replaceState(null,'','#'+room)}
 let me=store.get('sw_id');if(!me){me=rnd(12);store.set('sw_id',me)}
-let myName=store.get('sw_name')||'';
-let myStatus=store.get('sw_status')||'';
+let myName=store.get('sw_name')||'',myStatus=store.get('sw_status')||'';
 $('name').value=myName;$('status').value=myStatus;
 const base='sawadika/v1/'+room+'/';
+const crew={},stages={};let myPos=null,myAcc=999;
 
-// ---------- map ----------
-const crew={};const markers={};const stages={};const smarks={};
-const map=L.map('map',{zoomControl:false,attributionControl:true,maxZoom:20}).setView(VENUE,16);
-map.attributionControl.setPrefix(false);
-// ---------- site drawing (own drawing; layout positions read from the festival app's map) ----------
-// layout units are screenshot pixels; T() turns them into GPS. Seed: north is to the right, ~0.75 m per px.
-const SPX={'Freedom':[826,630],'Crystal Garden':[720,795],'Moose Bar':[790,840],'CODEX':[548,768],'CORE':[607,985],'Mainstage':[390,1240],'Papillon':[525,1430]};
-const OUTLINE=[[880,430],[1000,440],[1120,520],[1150,700],[1000,900],[880,1000],[860,1120],[870,1400],[760,1660],[560,1760],[330,1800],[150,1780],[0,1700],[0,1080],[150,1000],[300,800],[500,620],[700,500]];
-const LAKE=[[480,1262],[530,1215],[620,1203],[700,1215],[728,1268],[705,1320],[725,1382],[702,1442],[660,1444],[640,1362],[592,1332],[505,1322]];
-const OPEN=[[825,670,70,95],[690,905,120,40],[600,1000,60,50],[400,1295,150,115],[530,1490,160,80],[180,1450,110,235],[935,560,45,60],[520,830,70,40]];
-const PATHS=[[[980,440],[900,560],[826,630],[870,760],[790,840],[640,930],[607,985],[470,1090],[420,1180],[390,1240]],[[490,880],[560,915],[640,930]],[[720,795],[700,860],[740,880]],[[390,1240],[430,1380],[525,1430],[600,1520]],[[390,1240],[270,1400],[200,1560],[130,1690]]];
-const BLDG=[[910,660,14,70,0],[897,730,14,50,0],[955,572,60,18,-10],[470,840,30,60,-30],[548,838,30,26,20],[490,1168,80,26,8],[272,1240,26,50,35],[140,1330,26,110,-12],[108,1530,24,80,-10],[120,1680,80,22,20],[790,905,26,40,-30],[425,1600,40,30,30]];
-const O={la:VENUE[0],lo:VENUE[1]};const MLA=111320,MLO=111320*Math.cos(O.la*Math.PI/180);
-let A={re:0,im:.75},B={re:0,im:0},aligned=0;
-function T(x,y){const zr=x-600,zi=-(y-1100);const e=A.re*zr-A.im*zi+B.re,n=A.re*zi+A.im*zr+B.im;return[O.la+n/MLA,O.lo+e/MLO]}
-function toEN(la,lo){return{e:(lo-O.lo)*MLO,n:(la-O.la)*MLA}}
-function fit(){
-  const pairs=STAGES.filter(n=>stages[skey(n)]).map(n=>{const p=SPX[n],g=toEN(stages[skey(n)].la,stages[skey(n)].lo);return{sr:p[0]-600,si:-(p[1]-1100),tr:g.e,ti:g.n}});
-  let a={re:0,im:.75};
-  if(pairs.length>=2){
-    const ms={r:0,i:0},mt={r:0,i:0};pairs.forEach(p=>{ms.r+=p.sr;ms.i+=p.si;mt.r+=p.tr;mt.i+=p.ti});['r','i'].forEach(k=>{ms[k]/=pairs.length;mt[k]/=pairs.length});
-    let nr=0,ni=0,d=0;pairs.forEach(p=>{const sr=p.sr-ms.r,si=p.si-ms.i,tr=p.tr-mt.r,ti=p.ti-mt.i;nr+=tr*sr+ti*si;ni+=ti*sr-tr*si;d+=sr*sr+si*si});
-    const c={re:nr/d,im:ni/d},sc=Math.hypot(c.re,c.im);if(d>0&&sc>.35&&sc<1.6)a=c;
-  }
-  if(pairs.length){let br=0,bi=0;pairs.forEach(p=>{br+=p.tr-(a.re*p.sr-a.im*p.si);bi+=p.ti-(a.re*p.si+a.im*p.sr)});B={re:br/pairs.length,im:bi/pairs.length}}else B={re:0,im:0};
-  A=a;aligned=pairs.length;
-}
-const site=L.layerGroup().addTo(map);
-function ellipse(cx,cy,rx,ry){const pts=[];for(let i=0;i<28;i++){const t=i/28*Math.PI*2;pts.push(T(cx+Math.cos(t)*rx,cy+Math.sin(t)*ry))}return pts}
-function rect(cx,cy,w,l,r){const a=r*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return[[-w/2,-l/2],[w/2,-l/2],[w/2,l/2],[-w/2,l/2]].map(([x,y])=>T(cx+x*c-y*s,cy+x*s+y*c))}
-function drawSite(){
-  site.clearLayers();
-  L.polygon(OUTLINE.map(p=>T(...p)),{stroke:true,color:'#2f5a3d',weight:2,fillColor:'#244a35',fillOpacity:1,interactive:false,smoothFactor:2}).addTo(site);
-  OPEN.forEach(o=>L.polygon(ellipse(...o),{stroke:false,fillColor:'#c9b07a',fillOpacity:.55,interactive:false}).addTo(site));
-  PATHS.forEach(p=>L.polyline(p.map(q=>T(...q)),{color:'#e8d6a6',weight:6,opacity:.9,lineCap:'round',lineJoin:'round',interactive:false}).addTo(site));
-  L.polygon(LAKE.map(p=>T(...p)),{color:'#9fc9c4',weight:2,fillColor:'#4f8f96',fillOpacity:.95,interactive:false,smoothFactor:1}).addTo(site);
-  BLDG.forEach(b=>L.polygon(rect(...b),{stroke:false,fillColor:'#7a5a43',fillOpacity:.9,interactive:false}).addTo(site));
-  $('align').textContent=aligned>=2?'Map lined up with GPS':aligned===1?'Pin one more stage to line up the map':'Pin 2 stages to line up the map with GPS';
+function placeOverlay(){
+  const now=Date.now();let h='';
+  for(const n of STAGES){const[x,y]=SPX[n];
+    h+=`<div class="st${LEFT[n]?' l':UP[n]?' u':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${SCOL[n]}">${stages[skey(n)]?'✓':''}</i><b>${esc(n)}</b></div>`}
+  for(const id of Object.keys(crew)){const c=crew[id];if(now-c.t>6*3600e3||dist([c.la,c.lo],VENUE)>3000)continue;
+    const[x,y]=toPx(c.la,c.lo);const old=now-c.t>10*60e3;
+    h+=`<div class="pn${id===me?' me':''}${old?' old':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(id===me?'You':c.n)}</b></div>`}
+  $('ov').innerHTML=h;
 }
 
-let myPos=null,fitted=false;
-function icon(id,name){const isMe=id===me;return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],
-  html:`<div class="pin${isMe?' meP':''}" style="background:${col(id)}">${esc((name||'?').charAt(0).toUpperCase())}<span class="tag">${esc(isMe?'You':name)}</span></div>`})}
-
-function dist(a,b){const R=6371e3,r=Math.PI/180,dl=(b[0]-a[0])*r,dn=(b[1]-a[1])*r;const x=Math.sin(dl/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
-function dir(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);const d=(Math.atan2(y,x)/r+360)%360;return['N','NE','E','SE','S','SW','W','NW'][Math.round(d/45)%8]}
-const ago=t=>{const m=Math.round((Date.now()-t)/60000);if(m<1)return'now';if(m<60)return m+' min ago';return Math.floor(m/60)+' h ago'};
-
-function drawStages(){
-  fit();drawSite();
-  for(const n of STAGES){const k=skey(n),st=stages[k];const ll=st?[st.la,st.lo]:T(...SPX[n]);
-    const ic=L.divIcon({className:'',iconSize:[0,0],html:`<div class="stg"><i style="background:${SCOL[n]}"></i><b>${esc(n)}</b></div>`});
-    if(!smarks[k])smarks[k]=L.marker(ll,{icon:ic,interactive:false,zIndexOffset:-500}).addTo(map);else smarks[k].setLatLng(ll)}
-  renderChips();
-}
 function draw(){
-  const now=Date.now();
-  for(const id of Object.keys(markers))if(!crew[id]||now-crew[id].t>6*3600e3){map.removeLayer(markers[id]);delete markers[id]}
+  const now=Date.now();placeOverlay();
   const ids=Object.keys(crew).filter(id=>now-crew[id].t<=6*3600e3);
-  for(const id of ids){const c=crew[id];const ll=[c.la,c.lo];
-    if(!markers[id])markers[id]=L.marker(ll,{icon:icon(id,c.n),zIndexOffset:id===me?1000:0}).addTo(map);
-    else{markers[id].setLatLng(ll);markers[id].setIcon(icon(id,c.n))}
-    markers[id].setOpacity(now-c.t>10*60e3?.5:1)}
   const others=ids.filter(id=>id!==me);
   $('count').textContent=others.length?others.length+' friend'+(others.length>1?'s':'')+' on the map':'No friends on the map yet';
-  const sorted=ids.sort((a,b)=>a===me?-1:b===me?1:(crew[b].t-crew[a].t));
-  $('list').innerHTML=sorted.length?sorted.map(id=>{const c=crew[id],old=now-c.t>10*60e3;
-    let d='';if(id!==me&&myPos){const m=dist(myPos,[c.la,c.lo]);d=`${m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km'} <small>${dir(myPos,[c.la,c.lo])}</small>`}
-    return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div>
-      <div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div></li>`}).join('')
+  ids.sort((a,b)=>a===me?-1:b===me?1:crew[b].t-crew[a].t);
+  $('list').innerHTML=ids.length?ids.map(id=>{const c=crew[id],old=now-c.t>10*60e3;let d='';
+    if(dist([c.la,c.lo],VENUE)>3000)d='<small>not on site</small>';
+    else if(id!==me&&myPos){const m=dist(myPos,[c.la,c.lo]);d=`${m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km'}<small>${dir(myPos,[c.la,c.lo])}</small>`}
+    return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div><div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div></li>`}).join('')
     :'<li style="display:block;cursor:default"><div class="sub">Tap Invite and send the link to your crew.</div></li>';
-  if(!fitted&&ids.length>1){fitted=true;map.fitBounds(L.latLngBounds(ids.map(id=>[crew[id].la,crew[id].lo])).pad(.3),{maxZoom:18})}
 }
-$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(c)map.flyTo([c.la,c.lo],18,{duration:.8})};
+$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c||dist([c.la,c.lo],VENUE)>3000)return;const[x,y]=toPx(c.la,c.lo);centerOn(x,y,Math.max(V.k*1.6,.9))};
 setInterval(draw,20000);
 
-// ---------- live relay ----------
+function renderChips(){$('chips').innerHTML=STAGES.map(n=>`<button type="button" data-n="${esc(n)}"><span class="sw" style="background:${SCOL[n]}"></span>${esc(n)}</button>`).join('')+EXTRA.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
+function gpsLine(){const a=aligned>=2?'Map lined up':aligned===1?'Pin 1 more stage to line up the map':'Tap a stage when you are at it to line up the map';$('gps').textContent=(sharing?'Sharing live · ':'Location off · ')+a}
+
+// ---------- relay ----------
 let client=null,connected=false;
 function connect(){
-  if(!window.mqtt){$('count').textContent='Could not load. Check your signal and reload.';return}
+  if(!window.mqtt){$('count').textContent='Could not load. Check signal and reload.';return}
   client=mqtt.connect(BROKER,{clientId:'sw_'+me+'_'+rnd(4),clean:true,reconnectPeriod:3000,connectTimeout:10000});
   client.on('connect',()=>{connected=true;client.subscribe([base+'+',base+'stage/+']);if(myPos)publish(true)});
   client.on('reconnect',()=>{$('count').textContent='Reconnecting…'});
@@ -217,91 +267,62 @@ function connect(){
   client.on('message',(topic,msg)=>{
     const id=topic.slice(base.length);
     if(id.startsWith('stage/')){const k=id.slice(6);if(!STAGES.some(n=>skey(n)===k))return;
-      if(!msg||!msg.length){delete stages[k]}else{try{const c=JSON.parse(msg.toString());if(typeof c.la==='number'&&typeof c.lo==='number')stages[k]={la:c.la,lo:c.lo,t:+c.t||0}}catch(e){}}
-      drawStages();return}
+      if(!msg||!msg.length)delete stages[k];else try{const c=JSON.parse(msg.toString());if(typeof c.la==='number'&&typeof c.lo==='number')stages[k]={la:c.la,lo:c.lo}}catch(e){}
+      fit();gpsLine();draw();return}
     if(!/^[a-z0-9]{6,16}$/.test(id))return;
     if(!msg||!msg.length){delete crew[id];draw();return}
     try{const c=JSON.parse(msg.toString());if(typeof c.la!=='number'||typeof c.lo!=='number')return;
       crew[id]={n:String(c.n||'Friend').slice(0,20),la:c.la,lo:c.lo,s:String(c.s||'').slice(0,50),t:Math.min(Number(c.t)||0,Date.now())};draw()}catch(e){}
   });
 }
-
 let lastPub=0,lastPubPos=null,sharing=false,watchId=null;
 function publish(force){
-  if(!client||!connected||!myPos||!sharing)return;
-  const now=Date.now();
+  if(!client||!connected||!myPos||!sharing)return;const now=Date.now();
   if(!force&&lastPubPos&&dist(lastPubPos,myPos)<8&&now-lastPub<45000)return;
   const msg={n:myName,la:+myPos[0].toFixed(6),lo:+myPos[1].toFixed(6),s:myStatus,t:now};
-  client.publish(base+me,JSON.stringify(msg),{retain:true,qos:0});
-  lastPub=now;lastPubPos=myPos;crew[me]=msg;draw();
+  client.publish(base+me,JSON.stringify(msg),{retain:true,qos:0});lastPub=now;lastPubPos=myPos;crew[me]=msg;draw();
 }
 setInterval(()=>publish(false),15000);
 setInterval(()=>{if(sharing&&Date.now()-lastPub>60000)publish(true)},20000);
-
 function startSharing(){
   if(!('geolocation' in navigator)){toast('This browser cannot share location.');return}
-  sharing=true;$('gps').textContent='Finding you…';$('stopBtn').classList.remove('hidden');$('shareBtn').textContent='Update';
-  watchId=navigator.geolocation.watchPosition(p=>{
-    myPos=[p.coords.latitude,p.coords.longitude];myAcc=p.coords.accuracy;
-    $('gps').textContent='Sharing live · ±'+Math.round(p.coords.accuracy)+' m';
-    if(!crew[me]&&dist(myPos,VENUE)<3000)map.setView(myPos,17);publish(false);if(!lastPub)publish(true);
-  },err=>{
-    $('gps').textContent='Location off';
-    if(err.code===1){sharing=false;$('help').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('shareBtn').textContent='Share'}
-    else toast('Weak GPS signal. Still trying…');
-  },{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+  sharing=true;gpsLine();$('stopBtn').classList.remove('hidden');$('shareBtn').textContent='Update';
+  watchId=navigator.geolocation.watchPosition(p=>{myPos=[p.coords.latitude,p.coords.longitude];myAcc=p.coords.accuracy;gpsLine();publish(false);if(!lastPub)publish(true)},
+    err=>{if(err.code===1){sharing=false;$('help').classList.remove('hidden');$('stopBtn').classList.add('hidden');$('shareBtn').textContent='Share';gpsLine()}else toast('Weak GPS signal. Still trying…')},
+    {enableHighAccuracy:true,maximumAge:10000,timeout:30000});
 }
-function stopSharing(){
-  if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;sharing=false;
-  if(client&&connected)client.publish(base+me,'',{retain:true,qos:0});
-  delete crew[me];draw();$('gps').textContent='Location off';$('stopBtn').classList.add('hidden');$('shareBtn').textContent='Share';toast('You are hidden from the crew.');
+function stopSharing(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null;sharing=false;
+  if(client&&connected)client.publish(base+me,'',{retain:true,qos:0});delete crew[me];draw();gpsLine();$('stopBtn').classList.add('hidden');$('shareBtn').textContent='Share';toast('You are hidden from the crew.')}
+function pinStage(n){
+  const k=skey(n);if(!myPos||!client||!connected)return;
+  if(dist(myPos,VENUE)>3000)return;
+  if(myAcc>60){toast('GPS not precise enough to pin '+n+' yet');return}
+  if(stages[k]&&dist([stages[k].la,stages[k].lo],myPos)<120)return;
+  if(stages[k]&&!confirm(n+' was pinned somewhere else. Move it to where you are?'))return;
+  const m={la:+myPos[0].toFixed(6),lo:+myPos[1].toFixed(6),t:Date.now()};
+  client.publish(base+'stage/'+k,JSON.stringify(m),{retain:true,qos:0});stages[k]=m;fit();gpsLine();draw();toast(n+' pinned. Thanks!');
 }
 
 // ---------- UI ----------
-let myAcc=999;
-function renderChips(){$('chips').innerHTML=STAGES.map(n=>`<button type="button" data-n="${esc(n)}" class="${stages[skey(n)]?'set':''}"><span class="sw" style="background:${SCOL[n]}"></span>${esc(n)}</button>`).join('')+EXTRA.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
 renderChips();
-$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;$('status').value=n;
-  if(STAGES.includes(n))pinStage(n);setStatus()};
-function pinStage(n){
-  const k=skey(n);if(!myPos||!client||!connected)return;
-  if(myAcc>60){toast('GPS not precise enough to pin '+n+' yet');return}
-  const st=stages[k];if(st&&dist([st.la,st.lo],myPos)<120)return;
-  if(st&&!confirm(n+' is already pinned elsewhere. Move its pin to where you are?'))return;
-  const m={la:+myPos[0].toFixed(6),lo:+myPos[1].toFixed(6),t:Date.now()};
-  client.publish(base+'stage/'+k,JSON.stringify(m),{retain:true,qos:0});stages[k]=m;drawStages();toast(n+' pinned for the crew');
-}
-function setStatus(){myStatus=$('status').value.trim();store.set('sw_status',myStatus);if(sharing)publish(true);else startSharing();toast(myStatus?'Status: '+myStatus:'Status cleared')}
+$('chips').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;$('status').value=n;if(STAGES.includes(n))pinStage(n);setStatus()};
+function setStatus(){myStatus=$('status').value.trim();store.set('sw_status',myStatus);if(sharing)publish(true);else startSharing()}
 $('status').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('status').blur();setStatus()}});
 $('shareBtn').onclick=()=>{if(!myName){$('join').classList.remove('hidden');return}setStatus()};
-$('stopBtn').onclick=stopSharing;
-$('helpOk').onclick=()=>$('help').classList.add('hidden');
-
-$('joinForm').addEventListener('submit',e=>{e.preventDefault();
-  myName=$('name').value.trim().slice(0,20);if(!myName)return;store.set('sw_name',myName);
-  $('join').classList.add('hidden');startSharing()});
+$('stopBtn').onclick=stopSharing;$('helpOk').onclick=()=>$('help').classList.add('hidden');
+$('joinForm').addEventListener('submit',e=>{e.preventDefault();myName=$('name').value.trim().slice(0,20);if(!myName)return;store.set('sw_name',myName);store.set('sw_room',room);$('join').classList.add('hidden');startSharing()});
 $('lookBtn').onclick=()=>$('join').classList.add('hidden');
-
-$('inviteBtn').onclick=async()=>{
-  const url=location.href.split('#')[0]+'#'+room;
+$('inviteBtn').onclick=async()=>{const url=location.href.split('#')[0]+'#'+room;
   try{if(navigator.share){await navigator.share({title:'Sawadika',text:'Find me at the festival',url});return}}catch(e){if(e.name==='AbortError')return}
-  try{await navigator.clipboard.writeText(url);toast('Link copied. Send it to your crew.')}catch(e){prompt('Copy this link',url)}
-};
-
+  try{await navigator.clipboard.writeText(url);toast('Link copied. Send it to your crew.')}catch(e){prompt('Copy this link',url)}};
 let wake=null;
-$('wakeBtn').onclick=async()=>{
-  if(wake){try{await wake.release()}catch(e){}wake=null;$('wakeBtn').textContent='Keep screen on';return}
-  try{wake=await navigator.wakeLock.request('screen');$('wakeBtn').textContent='Screen stays on';wake.addEventListener('release',()=>{wake=null;$('wakeBtn').textContent='Keep screen on'})}
-  catch(e){toast('This phone cannot keep the screen on from a web page.')}
-};
+$('wakeBtn').onclick=async()=>{if(wake){try{await wake.release()}catch(e){}wake=null;$('wakeBtn').textContent='Keep screen on';return}
+  try{wake=await navigator.wakeLock.request('screen');$('wakeBtn').textContent='Screen stays on';wake.addEventListener('release',()=>{wake=null;$('wakeBtn').textContent='Keep screen on'})}catch(e){toast('This phone cannot keep the screen on from a web page.')}};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(sharing)publish(true);draw()}});
 
-// returning visitor who already shared: resume straight away
+buildArt();fitView();gpsLine();draw();
 if(myName&&store.get('sw_room')===room){$('join').classList.add('hidden');startSharing()}
-store.set('sw_room',room);
-$('joinForm').addEventListener('submit',()=>store.set('sw_room',room));
-drawStages();map.fitBounds(L.latLngBounds(OUTLINE.map(p=>T(...p))),{padding:[10,10]});
-connect();draw();
+connect();
 }
 </script>
 </body>
