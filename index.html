@@ -50,11 +50,12 @@ h1{font-family:Cinzel,Georgia,serif;margin:0;font-size:21px}
 .chips button{flex:none;min-height:34px;padding:0 11px;font-size:13px}
 .chips .sw{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 #list{list-style:none;margin:0;padding:0;overflow-y:auto;display:grid;gap:6px;align-content:start;flex:1}
-#list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 12px;cursor:pointer}
+#list li{display:grid;grid-template-columns:34px minmax(0,1fr) auto auto;gap:10px;align-items:center;background:var(--card);border-radius:14px;padding:7px 12px;cursor:pointer}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;border:2px solid #fff}
 .nm{font-weight:800}.sub{font-size:13px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dist{text-align:right;font-weight:800;white-space:nowrap}.dist small{display:block;font-weight:700;color:var(--dim);font-size:12px}
 li.old{opacity:.55}
+.x{min-height:36px;width:36px;padding:0;border-radius:50%;font-size:18px;line-height:1;color:var(--dim);background:transparent}
 .row{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--dim);flex:none}
 .row .grow{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .row button{min-height:32px;font-size:12px;padding:0 10px}
@@ -251,10 +252,16 @@ function draw(){
   $('list').innerHTML=ids.length?ids.map(id=>{const c=crew[id],old=now-c.t>10*60e3;let d='';
     if(dist([c.la,c.lo],VENUE)>3000)d='<small>not on site</small>';
     else if(id!==me&&myPos){const m=dist(myPos,[c.la,c.lo]);d=`${m<1000?Math.round(m/5)*5+' m':(m/1000).toFixed(1)+' km'}<small>${dir(myPos,[c.la,c.lo])}</small>`}
-    return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div><div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div></li>`}).join('')
+    return `<li data-id="${esc(id)}" class="${old?'old':''}"><div class="av" style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</div><div><div class="nm">${esc(id===me?c.n+' (you)':c.n)}</div><div class="sub">${esc(c.s||'')}${c.s?' · ':''}${ago(c.t)}</div></div><div class="dist">${d}</div>${id===me?'<button type="button" class="x" data-rn="1" aria-label="Change your name">✎</button>':`<button type="button" class="x" data-del="${esc(id)}" aria-label="Remove ${esc(c.n)}">×</button>`}</li>`}).join('')
     :'<li style="display:block;cursor:default"><div class="sub">Tap Invite and send the link to your crew.</div></li>';
 }
-$('list').onclick=e=>{const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c)return;flash=li.dataset.id;placeOverlay();setTimeout(()=>{flash=null;placeOverlay()},2500)};
+$('list').onclick=e=>{
+  const del=e.target.closest('[data-del]');
+  if(del){const id=del.dataset.del,c=crew[id];if(!c)return;
+    if(!confirm('Remove '+c.n+' from the map? If they are still sharing, they will come back on their next update.'))return;
+    if(client&&connected)client.publish(base+id,'',{retain:true,qos:0});delete crew[id];draw();toast(c.n+' removed');return}
+  if(e.target.closest('[data-rn]')){const n=prompt('Your name on the map',myName);if(n&&n.trim()){myName=n.trim().slice(0,20);store.set('sw_name',myName);dedupe();publish(true);draw()}return}
+  const li=e.target.closest('li[data-id]');if(!li)return;const c=crew[li.dataset.id];if(!c)return;flash=li.dataset.id;placeOverlay();setTimeout(()=>{flash=null;placeOverlay()},2500)};
 setInterval(draw,20000);
 
 function renderChips(){$('chips').innerHTML=STAGES.map(n=>`<button type="button" data-n="${esc(n)}"><span class="sw" style="background:${SCOL[n]}"></span>${esc(n)}</button>`).join('')+EXTRA.map(n=>`<button type="button" data-n="${esc(n)}">${esc(n)}</button>`).join('')}
@@ -279,12 +286,14 @@ function connect(){
       crew[id]={n:String(c.n||'Friend').slice(0,20),la:c.la,lo:c.lo,s:String(c.s||'').slice(0,50),t:Math.min(Number(c.t)||0,Date.now())};draw()}catch(e){}
   });
 }
-let lastPub=0,lastPubPos=null,sharing=false,watchId=null;
+let lastPub=0,lastPubPos=null,sharing=false,watchId=null,deduped=false;
+function dedupe(){if(!client||!connected||!myName)return;const nm=myName.toLowerCase();
+  for(const id of Object.keys(crew))if(id!==me&&crew[id].n.toLowerCase()===nm){client.publish(base+id,'',{retain:true,qos:0});delete crew[id];toast('Removed your older copy from the map')}}
 function publish(force){
   if(!client||!connected||!myPos||!sharing)return;const now=Date.now();
   if(!force&&lastPubPos&&dist(lastPubPos,myPos)<8&&now-lastPub<45000)return;
   const msg={n:myName,la:+myPos[0].toFixed(6),lo:+myPos[1].toFixed(6),s:myStatus,t:now};
-  client.publish(base+me,JSON.stringify(msg),{retain:true,qos:0});lastPub=now;lastPubPos=myPos;crew[me]=msg;draw();
+  client.publish(base+me,JSON.stringify(msg),{retain:true,qos:0});lastPub=now;lastPubPos=myPos;crew[me]=msg;if(!deduped){deduped=true;dedupe()}draw();
 }
 setInterval(()=>publish(false),15000);
 setInterval(()=>{if(sharing&&Date.now()-lastPub>60000)publish(true)},20000);
