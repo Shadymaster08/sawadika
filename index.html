@@ -188,10 +188,12 @@ function buildArt(){
 }
 
 // ---------- view: pan and pinch ----------
-const mapEl=$('map');let V={k:1,x:0,y:0};
-function applyView(){$('world').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);placeOverlay()}
-function fitView(){const w=mapEl.clientWidth,h=mapEl.clientHeight,top=70;const k=Math.min(w/BOX.w,(h-top)/BOX.h);V={k,x:(w-BOX.w*k)/2-BOX.x*k,y:top+(h-top-BOX.h*k)/2-BOX.y*k};applyView()}
-function zoomAt(f,cx,cy){const k=Math.max(.15,Math.min(6,V.k*f));f=k/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=k;applyView()}
+const mapEl=$('map');let V={k:1,x:0,y:0},lastGood=null;
+function sane(){const w=mapEl.clientWidth,h=mapEl.clientHeight;if(![V.k,V.x,V.y].every(Number.isFinite)||V.k<=0)return false;
+  const l=BOX.x*V.k+V.x,t=BOX.y*V.k+V.y,r=l+BOX.w*V.k,b=t+BOX.h*V.k;return r>40&&b>40&&l<w-40&&t<h-40}
+function applyView(){if(!sane()&&lastGood){V={...lastGood}}else if(sane())lastGood={...V};$('world').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);placeOverlay()}
+function fitView(){const w=mapEl.clientWidth,h=mapEl.clientHeight,top=70;if(w<120||h<220)return;const k=Math.min(w/BOX.w,(h-top)/BOX.h);V={k,x:(w-BOX.w*k)/2-BOX.x*k,y:top+(h-top-BOX.h*k)/2-BOX.y*k};applyView()}
+function zoomAt(f,cx,cy){if(!Number.isFinite(f)||f<=0)return;f=Math.max(.6,Math.min(1.6,f));const k=Math.max(.15,Math.min(6,V.k*f));f=k/V.k;V.x=cx-(cx-V.x)*f;V.y=cy-(cy-V.y)*f;V.k=k;applyView()}
 function centerOn(px,py,k){const w=mapEl.clientWidth,h=mapEl.clientHeight;V.k=k||Math.max(V.k,1);V.x=w/2-px*V.k;V.y=h/2-py*V.k;applyView()}
 const ptrs=new Map();let pinch=null;
 mapEl.addEventListener('pointerdown',e=>{mapEl.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})});
@@ -200,10 +202,13 @@ mapEl.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const 
   else if(ptrs.size===2){const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),r=mapEl.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
     if(pinch){zoomAt(d/pinch.d,mx,my);V.x+=mx-pinch.mx;V.y+=my-pinch.my;applyView()}pinch={d,mx,my}}});
 const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null};
-mapEl.addEventListener('pointerup',up);mapEl.addEventListener('pointercancel',up);
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>mapEl.addEventListener(t,up));
+mapEl.addEventListener('pointerdown',e=>{if(e.isPrimary){for(const k of [...ptrs.keys()])if(k!==e.pointerId)ptrs.delete(k);pinch=null}},true);
 mapEl.addEventListener('wheel',e=>{e.preventDefault();const r=mapEl.getBoundingClientRect();zoomAt(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
 $('fitBtn').onclick=fitView;
-new ResizeObserver(fitView).observe(mapEl);
+let lastSize='';new ResizeObserver(()=>{const sz=mapEl.clientWidth+'x'+Math.round(mapEl.clientHeight/40);if(sz===lastSize)return;lastSize=sz;fitView()}).observe(mapEl);
+window.addEventListener('pageshow',()=>{if(!sane())fitView()});
+setInterval(()=>{if(!sane())fitView()},3000);
 
 // ---------- GPS <-> map ----------
 const O={la:VENUE[0],lo:VENUE[1]},MLA=111320,MLO=111320*Math.cos(O.la*Math.PI/180);
@@ -233,7 +238,7 @@ function placeOverlay(){
   for(const n of STAGES){const[x,y]=SPX[n];
     h+=`<div class="st${LEFT[n]?' l':UP[n]?' u':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${SCOL[n]}">${stages[skey(n)]?'✓':''}</i><b>${esc(n)}</b></div>`}
   for(const id of Object.keys(crew)){const c=crew[id];if(now-c.t>6*3600e3||dist([c.la,c.lo],VENUE)>3000)continue;
-    const[x,y]=toPx(c.la,c.lo);const old=now-c.t>10*60e3;
+    const[x,y]=toPx(c.la,c.lo);if(!Number.isFinite(x)||!Number.isFinite(y))continue;const old=now-c.t>10*60e3;
     h+=`<div class="pn${id===me?' me':''}${old?' old':''}" style="left:${(x*V.k+V.x).toFixed(1)}px;top:${(y*V.k+V.y).toFixed(1)}px"><i style="background:${col(id)}">${esc((c.n||'?').charAt(0).toUpperCase())}</i><b>${esc(id===me?'You':c.n)}</b></div>`}
   $('ov').innerHTML=h;
 }
